@@ -14,6 +14,7 @@ The **Job Portal System (JPS)** is a web-based recruitment platform where candid
 
 The project focuses on secure authentication, role-based access, organized job management, and a clean user interface.
 
+
 ## ✨ Key Features
 
 ### 👨‍💻 Candidate
