@@ -2,23 +2,23 @@ generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
 }
-
+ 
 datasource db {
   provider = "postgresql"
 }
-
+ 
 enum Role {
   CANDIDATE
   RECRUITER
   ADMIN
 }
-
+ 
 enum UserStatus {
   ACTIVE
   INACTIVE
   BANNED
 }
-
+ 
 enum JobStatus {
   DRAFT
   OPEN
@@ -26,13 +26,15 @@ enum JobStatus {
   PENDING
   SUSPENDED
 }
-
+ 
 enum ApplicationStatus {
   PENDING
   SHORTLISTED
   REJECTED
+  REVIEWED
+  ACCEPTED
 }
-
+ 
 model User {
   id        String     @id @default(uuid())
   email     String     @unique
@@ -41,13 +43,14 @@ model User {
   status    UserStatus @default(ACTIVE)
   createdAt DateTime   @default(now())
   updatedAt DateTime   @updatedAt
-
+ 
   candidateProfile CandidateProfile?
   recruiterProfile RecruiterProfile?
-
+  notifications    Notification[]
+ 
   @@map("users")
 }
-
+ 
 model CandidateProfile {
   id        String   @id @default(uuid())
   userId    String   @unique
@@ -55,17 +58,21 @@ model CandidateProfile {
   phone     String?
   bio       String?
   skills    String?
+  // Default CV (stored privately on Cloudinary). Only the public id is stored, never a public URL.
+  resumePublicId  String?
+  resumeName      String?
+  resumeUpdatedAt DateTime?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
+ 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+ 
   applications Application[]
   savedJobs    SavedJob[]
-
+ 
   @@map("candidate_profiles")
 }
-
+ 
 model RecruiterProfile {
   id        String   @id @default(uuid())
   userId    String   @unique
@@ -74,14 +81,14 @@ model RecruiterProfile {
   position  String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-
+ 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
+ 
   company Company?
-
+ 
   @@map("recruiter_profiles")
 }
-
+ 
 model Company {
   id          String   @id @default(uuid())
   recruiterId String   @unique
@@ -91,14 +98,14 @@ model Company {
   website     String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-
+ 
   recruiter RecruiterProfile @relation(fields: [recruiterId], references: [id], onDelete: Cascade)
-
+ 
   jobs Job[]
-
+ 
   @@map("companies")
 }
-
+ 
 model Job {
   id          String    @id @default(uuid())
   companyId   String
@@ -109,48 +116,69 @@ model Job {
   status      JobStatus @default(DRAFT)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
-
+ 
   company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
-
+ 
   applications Application[]
   savedJobs    SavedJob[]
-
+ 
   @@map("jobs")
 }
-
+ 
 model Application {
   id          String            @id @default(uuid())
   candidateId String
   jobId       String
   status      ApplicationStatus @default(PENDING)
+  coverLetter String?
+  // CV snapshot used for this application (so later profile changes do not alter it)
+  resumePublicId String?
+  resumeName     String?
   appliedAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt
-
+ 
   candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
-
+ 
   job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
-
+ 
   @@unique([candidateId, jobId])
   @@map("applications")
 }
-
+ 
 model SavedJob {
   id          String   @id @default(uuid())
   candidateId String
   jobId       String
   createdAt   DateTime @default(now())
-
+ 
   candidate CandidateProfile @relation(fields: [candidateId], references: [id], onDelete: Cascade)
   job       Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
-
+ 
   @@unique([candidateId, jobId])
   @@map("saved_jobs")
 }
-
+ 
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  type      String
+  title     String
+  message   String
+  link      String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+ 
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+ 
+  @@index([userId, isRead, createdAt])
+  @@map("notifications")
+}
+ 
 model SystemSetting {
   key       String   @id
   value     Json
   updatedAt DateTime @default(now()) @updatedAt
-
+ 
   @@map("system_settings")
 }
+ 

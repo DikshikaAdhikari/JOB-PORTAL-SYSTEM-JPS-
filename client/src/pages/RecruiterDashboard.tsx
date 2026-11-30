@@ -4,8 +4,6 @@ import {
   PlusCircle,
   Users,
   CheckCircle2,
-  Clock,
-  XCircle,
   MapPin,
   Building2,
   LogOut,
@@ -18,8 +16,10 @@ import {
   X,
   PlayCircle,
   PauseCircle,
+  FileText,
 } from "lucide-react";
 import { authStorage, apiRequest } from "../lib/api";
+import { openCv } from "../lib/cv";
 
 interface RecruiterDashboardProps {
   userName: string;
@@ -66,6 +66,11 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
     phone: "",
   });
   const [isSavingCompany, setIsSavingCompany] = useState(false);
+  const [companyId, setCompanyId] = useState<string | null>(null);
+  const [orgForm, setOrgForm] = useState({ name: "", description: "", location: "", website: "" });
+
+  // Applicant detail window
+  const [viewApplicant, setViewApplicant] = useState<any | null>(null);
 
   const showNotice = (text: string, type: "success" | "error" = "success") => {
     setNotification({ text, type });
@@ -88,6 +93,14 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
           name: res.data.name || userName,
           position: res.data.position || "",
           phone: res.data.phone || "",
+        });
+
+        setCompanyId(res.data.company?.id ?? null);
+        setOrgForm({
+          name: res.data.company?.name || "",
+          description: res.data.company?.description || "",
+          location: res.data.company?.location || "",
+          website: res.data.company?.website || "",
         });
 
         if (fetchedJobs.length > 0 && !selectedJobForApplicants) {
@@ -255,8 +268,16 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
         token,
       });
 
+      if (res.success && companyId) {
+        await apiRequest<any>(`/companies/${companyId}`, {
+          method: "PATCH",
+          body: orgForm,
+          token,
+        });
+      }
+
       if (res.success) {
-        showNotice("Recruiter profile updated successfully!");
+        showNotice("Profile and company details updated successfully!");
       }
     } catch (err: any) {
       showNotice(err.message || "Failed to update profile", "error");
@@ -264,6 +285,26 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
       setIsSavingCompany(false);
     }
   };
+
+  const handleViewCv = async (appId: string) => {
+    try {
+      await openCv(`/applications/${appId}/cv`);
+    } catch (err: any) {
+      showNotice(err.message || "Could not open the CV", "error");
+    }
+  };
+
+  const STATUS_OPTIONS = ["PENDING", "REVIEWED", "SHORTLISTED", "ACCEPTED", "REJECTED"];
+  const statusBadgeClass = (status: string) =>
+    status === "ACCEPTED"
+      ? "bg-green-50 text-green-700 border border-green-300"
+      : status === "SHORTLISTED"
+      ? "bg-emerald-50 text-emerald-600 border border-emerald-300"
+      : status === "REVIEWED"
+      ? "bg-blue-50 text-blue-600 border border-blue-300"
+      : status === "REJECTED"
+      ? "bg-rose-50 text-rose-600 border border-rose-300"
+      : "bg-amber-50 text-amber-600 border border-amber-300";
 
   const activeJobsCount = jobs.filter((j) => j.status === "OPEN").length;
   const filteredApplicants = applicants.filter((a) => {
@@ -596,7 +637,7 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
 
               {/* Status filter */}
               <div className="flex items-center gap-2 text-xs">
-                {["ALL", "PENDING", "SHORTLISTED", "REJECTED"].map((st) => (
+                {["ALL", ...STATUS_OPTIONS].map((st) => (
                   <button
                     key={st}
                     onClick={() => setApplicantFilter(st)}
@@ -656,13 +697,7 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
                           {app.candidate?.name || "Applicant"}
                         </h4>
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                            app.status === "SHORTLISTED"
-                              ? "bg-emerald-50 text-emerald-600 border border-emerald-300"
-                              : app.status === "REJECTED"
-                              ? "bg-rose-50 text-rose-600 border border-rose-300"
-                              : "bg-amber-50 text-amber-600 border border-amber-300"
-                          }`}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(app.status)}`}
                         >
                           {app.status}
                         </span>
@@ -680,30 +715,27 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-2 self-end md:self-center">
+                    <div className="flex flex-wrap items-center gap-2 self-end md:self-center">
                       <button
-                        onClick={() => handleUpdateStatus(app.id, "SHORTLISTED")}
-                        className="px-3 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                        onClick={() => setViewApplicant(app)}
+                        className="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
                       >
-                        <CheckCircle2 size={14} />
-                        <span>Shortlist</span>
+                        <FileText size={14} />
+                        <span>Profile &amp; CV</span>
                       </button>
 
-                      <button
-                        onClick={() => handleUpdateStatus(app.id, "REJECTED")}
-                        className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:bg-rose-950/60 dark:text-rose-400 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+                      <select
+                        value={app.status}
+                        onChange={(e) => handleUpdateStatus(app.id, e.target.value)}
+                        aria-label="Application status"
+                        className="px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold outline-none cursor-pointer border border-slate-200 dark:border-slate-700"
                       >
-                        <XCircle size={14} />
-                        <span>Reject</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleUpdateStatus(app.id, "PENDING")}
-                        className="px-3 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
-                      >
-                        <Clock size={14} />
-                        <span>Pending</span>
-                      </button>
+                        {STATUS_OPTIONS.map((st) => (
+                          <option key={st} value={st}>
+                            {st.charAt(0) + st.slice(1).toLowerCase()}
+                          </option>
+                        ))}
+                      </select>
                     </div>
                   </div>
                 ))
@@ -880,6 +912,57 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
                 />
               </div>
 
+              {companyId && (
+                <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-4">
+                  <h3 className="text-sm font-bold text-slate-900 dark:text-white">Company details</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Company name</label>
+                      <input
+                        type="text"
+                        value={orgForm.name}
+                        maxLength={150}
+                        onChange={(e) => setOrgForm({ ...orgForm, name: e.target.value })}
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white outline-none"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Location</label>
+                      <input
+                        type="text"
+                        value={orgForm.location}
+                        maxLength={200}
+                        onChange={(e) => setOrgForm({ ...orgForm, location: e.target.value })}
+                        placeholder="e.g. Kathmandu, Nepal"
+                        className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white outline-none"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">Website</label>
+                    <input
+                      type="url"
+                      value={orgForm.website}
+                      maxLength={300}
+                      onChange={(e) => setOrgForm({ ...orgForm, website: e.target.value })}
+                      placeholder="https://example.com"
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">About the company</label>
+                    <textarea
+                      rows={4}
+                      value={orgForm.description}
+                      maxLength={3000}
+                      onChange={(e) => setOrgForm({ ...orgForm, description: e.target.value })}
+                      className="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm text-slate-900 dark:text-white outline-none resize-none"
+                    />
+                  </div>
+                </div>
+              )}
+
               <div className="flex justify-end pt-2">
                 <button
                   type="submit"
@@ -894,6 +977,113 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
           </div>
         )}
       </main>
+
+      {viewApplicant && (
+        <div
+          className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setViewApplicant(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 my-8 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h3 className="text-lg font-extrabold text-slate-900 dark:text-white truncate">
+                  {viewApplicant.candidate?.name || "Applicant"}
+                </h3>
+                <p className="text-xs text-slate-500">
+                  Applied {new Date(viewApplicant.appliedAt).toLocaleString()}
+                </p>
+              </div>
+              <button
+                onClick={() => setViewApplicant(null)}
+                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <dl className="text-sm space-y-2">
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-500">Email</dt>
+                <dd className="font-semibold text-slate-900 dark:text-white break-all text-right">
+                  {viewApplicant.candidate?.user?.email || "—"}
+                </dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-500">Phone</dt>
+                <dd className="font-semibold text-slate-900 dark:text-white">{viewApplicant.candidate?.phone || "—"}</dd>
+              </div>
+              <div className="flex justify-between gap-4">
+                <dt className="text-slate-500">Status</dt>
+                <dd>
+                  <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${statusBadgeClass(viewApplicant.status)}`}>
+                    {viewApplicant.status}
+                  </span>
+                </dd>
+              </div>
+            </dl>
+
+            {viewApplicant.candidate?.bio && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">About</h4>
+                <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">
+                  {viewApplicant.candidate.bio}
+                </p>
+              </div>
+            )}
+            {viewApplicant.candidate?.skills && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Skills</h4>
+                <p className="text-sm text-slate-700 dark:text-slate-300 break-words">{viewApplicant.candidate.skills}</p>
+              </div>
+            )}
+            {viewApplicant.coverLetter && (
+              <div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">Cover letter</h4>
+                <p className="text-sm text-slate-700 dark:text-slate-300 whitespace-pre-line break-words">
+                  {viewApplicant.coverLetter}
+                </p>
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100 dark:border-slate-800">
+              {viewApplicant.hasCv ? (
+                <button
+                  onClick={() => handleViewCv(viewApplicant.id)}
+                  className="px-4 py-2 bg-[#172554] dark:bg-blue-600 text-white rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer"
+                >
+                  <FileText size={14} />
+                  <span>View / download CV{viewApplicant.resumeName ? ` (${viewApplicant.resumeName})` : ""}</span>
+                </button>
+              ) : (
+                <span className="text-xs text-slate-400">No CV attached</span>
+              )}
+
+              <select
+                value={viewApplicant.status}
+                onChange={async (e) => {
+                  const next = e.target.value;
+                  await handleUpdateStatus(viewApplicant.id, next);
+                  setViewApplicant((prev: any) => (prev ? { ...prev, status: next } : prev));
+                }}
+                aria-label="Application status"
+                className="px-2.5 py-2 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-bold outline-none cursor-pointer border border-slate-200 dark:border-slate-700"
+              >
+                {STATUS_OPTIONS.map((st) => (
+                  <option key={st} value={st}>
+                    {st.charAt(0) + st.slice(1).toLowerCase()}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

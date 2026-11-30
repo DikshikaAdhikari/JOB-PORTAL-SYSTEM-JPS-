@@ -77,6 +77,11 @@ export type Application = Prisma.ApplicationModel
  */
 export type SavedJob = Prisma.SavedJobModel
 /**
+ * Model Notification
+ * 
+ */
+export type Notification = Prisma.NotificationModel
+/**
  * Model SystemSetting
  * 
  */

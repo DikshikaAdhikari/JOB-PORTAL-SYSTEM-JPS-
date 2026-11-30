@@ -47,7 +47,42 @@ companyRouter.patch(
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
       const id = req.params.id as string;
-      const { name, description, location, website } = req.body;
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const data: { name?: string; description?: string | null; location?: string | null; website?: string | null } = {};
+
+      if (body.name !== undefined) {
+        if (typeof body.name !== "string" || body.name.trim() === "" || body.name.trim().length > 150) {
+          res.status(400).json({ success: false, message: "Company name is required (150 characters maximum)" });
+          return;
+        }
+        data.name = body.name.trim();
+      }
+      if (body.description !== undefined) {
+        if (typeof body.description !== "string" || body.description.length > 3000) {
+          res.status(400).json({ success: false, message: "Description must be 3000 characters or fewer" });
+          return;
+        }
+        data.description = body.description.trim() === "" ? null : body.description;
+      }
+      if (body.location !== undefined) {
+        if (typeof body.location !== "string" || body.location.length > 200) {
+          res.status(400).json({ success: false, message: "Location must be 200 characters or fewer" });
+          return;
+        }
+        data.location = body.location.trim() === "" ? null : body.location.trim();
+      }
+      if (body.website !== undefined) {
+        if (typeof body.website !== "string" || body.website.length > 300) {
+          res.status(400).json({ success: false, message: "Website must be 300 characters or fewer" });
+          return;
+        }
+        const site = body.website.trim();
+        if (site !== "" && !/^https?:\/\//i.test(site)) {
+          res.status(400).json({ success: false, message: "Website must start with http:// or https://" });
+          return;
+        }
+        data.website = site === "" ? null : site;
+      }
 
       // Ensure recruiter owns the company (unless admin)
       if (req.user?.role === "RECRUITER") {
@@ -61,7 +96,7 @@ companyRouter.patch(
 
       const updated = await prisma.company.update({
         where: { id },
-        data: { name, description, location, website },
+        data,
       });
 
       res.json({ success: true, data: updated });

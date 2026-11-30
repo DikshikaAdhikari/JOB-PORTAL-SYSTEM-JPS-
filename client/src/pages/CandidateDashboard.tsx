@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import {
   Home,
   Briefcase,
@@ -26,6 +26,7 @@ import {
   X,
 } from "lucide-react";
 import { authStorage, apiRequest } from "../lib/api";
+import { CV_ACCEPT, formatFileSize, openCv, validateCvFile } from "../lib/cv";
 
 interface CandidateDashboardProps {
   userName: string;
@@ -57,16 +58,9 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   const [filterRole, setFilterRole] = useState("");
   const [selectedJobDetail, setSelectedJobDetail] = useState<any | null>(null);
 
-  // Resume State
-  const [resumeData, setResumeData] = useState<{
-    fileName: string;
-    fileSize: string;
-    uploadedAt: string;
-    headline: string;
-  } | null>(() => {
-    const saved = localStorage.getItem("jps_candidate_resume");
-    return saved ? JSON.parse(saved) : null;
-  });
+  // Resume State (stored privately on Cloudinary; the browser only knows the file name)
+  const [resumeData, setResumeData] = useState<{ fileName: string; uploadedAt: string | null } | null>(null);
+  const [isUploadingResume, setIsUploadingResume] = useState(false);
 
   // Profile Edit Form State
   const [profileForm, setProfileForm] = useState({
@@ -122,6 +116,12 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
           experience: parsedExperience,
         });
 
+        setResumeData(
+          profileRes.data.hasResume
+            ? { fileName: profileRes.data.resumeName || "My CV", uploadedAt: profileRes.data.resumeUpdatedAt || null }
+            : null
+        );
+
         if (profileRes.data.savedJobs) {
           setSavedJobs(profileRes.data.savedJobs);
         }
@@ -164,26 +164,13 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         return;
       }
 
-      // If parent onApplyToJob is provided and job is from mock, allow using modal
+      // Applying needs a CV and an optional cover letter, so the shared apply window handles it.
       const matchedJob = jobs.find((j) => j.id === jobId);
       if (onApplyToJob && matchedJob) {
-        // can delegate or call API
+        onApplyToJob(matchedJob);
+        return;
       }
-
-      const res = await apiRequest<any>("/applications", {
-        method: "POST",
-        body: { jobId },
-        token,
-      });
-
-      if (res.success) {
-        showNotice(`Successfully applied to ${jobTitle}!`);
-        const updated = await apiRequest<any>("/applications/me", { token });
-        if (updated.success) setApplications(updated.data);
-        if (selectedJobDetail?.id === jobId) {
-          setSelectedJobDetail(null);
-        }
-      }
+      showNotice(`Could not open the application form for ${jobTitle}.`, "error");
     } catch (err: any) {
       showNotice(err.message || "Failed to apply for job", "error");
     }
@@ -261,30 +248,51 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
     }
   };
 
-  // Resume Upload Simulation & Local Persistence
-  const handleResumeUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files && e.target.files[0]) {
-      const file = e.target.files[0];
-      const newResume = {
-        fileName: file.name,
-        fileSize: (file.size / (1024 * 1024)).toFixed(2) + " MB",
-        uploadedAt: new Date().toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-          year: "numeric",
-        }),
-        headline: `${profileForm.name || userName} - Professional Resume`,
-      };
-      setResumeData(newResume);
-      localStorage.setItem("jps_candidate_resume", JSON.stringify(newResume));
-      showNotice(`Resume "${file.name}" uploaded successfully!`);
+  // Resume upload / delete / view (real backend + Cloudinary)
+  const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+
+    const problem = validateCvFile(file);
+    if (problem) {
+      showNotice(problem, "error");
+      return;
+    }
+
+    setIsUploadingResume(true);
+    try {
+      const form = new FormData();
+      form.append("cv", file);
+      const res = await apiRequest<any>("/candidates/me/resume", { method: "POST", body: form });
+      setResumeData({
+        fileName: res.data?.resumeName || file.name,
+        uploadedAt: res.data?.resumeUpdatedAt || new Date().toISOString(),
+      });
+      showNotice(`CV "${file.name}" (${formatFileSize(file.size)}) uploaded successfully!`);
+    } catch (err: any) {
+      showNotice(err.message || "Could not upload the CV", "error");
+    } finally {
+      setIsUploadingResume(false);
     }
   };
 
-  const handleDeleteResume = () => {
-    setResumeData(null);
-    localStorage.removeItem("jps_candidate_resume");
-    showNotice("Resume removed.");
+  const handleDeleteResume = async () => {
+    try {
+      await apiRequest<any>("/candidates/me/resume", { method: "DELETE" });
+      setResumeData(null);
+      showNotice("CV removed.");
+    } catch (err: any) {
+      showNotice(err.message || "Could not remove the CV", "error");
+    }
+  };
+
+  const handleViewCv = async (path: string) => {
+    try {
+      await openCv(path);
+    } catch (err: any) {
+      showNotice(err.message || "Could not open the CV", "error");
+    }
   };
 
   // Filter Jobs based on Search & Filters
@@ -318,16 +326,32 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
   const totalJobsCount = jobs.length;
   const totalAppliedCount = applications.length;
   const shortlistedCount = applications.filter((a) => a.status === "SHORTLISTED").length;
-  const profileViewsCount = Math.max(14, totalAppliedCount * 5 + 8);
+  const acceptedCount = applications.filter((a) => a.status === "ACCEPTED").length;
   const scheduledInterviews = applications
-    .filter((a) => a.status === "SHORTLISTED")
+    .filter((a) => a.status === "SHORTLISTED" || a.status === "ACCEPTED")
     .map((app) => ({
       id: app.id,
       jobTitle: app.job?.title || "Role",
       companyName: app.job?.company?.name || "Company",
-      date: "Upcoming (Confirmed)",
-      type: "Technical Interview / Screening",
+      date: app.status === "ACCEPTED" ? "Accepted - check your email for next steps" : "Shortlisted - the employer may contact you",
     }));
+
+  // Real weekly activity: how many applications were submitted in each of the last 4 weeks
+  const weeklyActivity = useMemo(() => {
+    const dayMs = 24 * 60 * 60 * 1000;
+    const now = Date.now();
+    const rows = [3, 2, 1, 0].map((weeksAgo) => {
+      const end = now - weeksAgo * 7 * dayMs;
+      const start = end - 7 * dayMs;
+      const count = applications.filter((a) => {
+        const t = new Date(a.appliedAt).getTime();
+        return t > start && t <= end;
+      }).length;
+      return { label: weeksAgo === 0 ? "This week" : weeksAgo === 1 ? "Last week" : `${weeksAgo} weeks ago`, apps: count };
+    });
+    const max = Math.max(1, ...rows.map((r) => r.apps));
+    return rows.map((r) => ({ ...r, percent: Math.round((r.apps / max) * 100) }));
+  }, [applications]);
 
   // Application Status badge
   const renderStatusBadge = (status: string) => {
@@ -336,6 +360,18 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
         return (
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={13} /> Shortlisted
+          </span>
+        );
+      case "ACCEPTED":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-500/10 text-green-700 dark:text-green-400 border border-green-500/30">
+            <CheckCircle2 size={13} /> Accepted
+          </span>
+        );
+      case "REVIEWED":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+            <Eye size={13} /> Reviewed
           </span>
         );
       case "REJECTED":
@@ -625,22 +661,22 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Profile Views
+                    Accepted
                   </span>
                   <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400">
                     <Eye size={18} />
                   </div>
                 </div>
                 <div className="text-3xl font-extrabold text-slate-900 dark:text-white mt-3 font-mono">
-                  {profileViewsCount}
+                  {acceptedCount}
                 </div>
-                <p className="text-[11px] text-emerald-600 font-semibold mt-1">Recruiter impressions</p>
+                <p className="text-[11px] text-emerald-600 font-semibold mt-1">Applications accepted</p>
               </div>
 
               <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    Shortlisted / Interviews
+                    Shortlisted
                   </span>
                   <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400">
                     <Calendar size={18} />
@@ -755,7 +791,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                       Application Activity Trend
                     </h3>
                     <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Submissions and recruiter evaluation frequency
+                      Applications you submitted each week
                     </p>
                   </div>
                   <span className="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-semibold">
@@ -764,23 +800,18 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 </div>
 
                 <div className="space-y-4 pt-1">
-                  {[
-                    { label: "Week 1", apps: Math.min(1, totalAppliedCount), views: 5, percent: 30 },
-                    { label: "Week 2", apps: Math.min(3, totalAppliedCount), views: 8, percent: 50 },
-                    { label: "Week 3", apps: Math.min(5, totalAppliedCount), views: 12, percent: 70 },
-                    { label: "Week 4 (Current)", apps: totalAppliedCount, views: profileViewsCount, percent: 90 },
-                  ].map((row, idx) => (
+                  {weeklyActivity.map((row, idx) => (
                     <div key={idx} className="space-y-1.5">
                       <div className="flex justify-between text-xs">
                         <span className="text-slate-700 dark:text-slate-300 font-semibold">{row.label}</span>
                         <span className="text-slate-500 font-mono">
-                          {row.apps} Applications · {row.views} Views
+                          {row.apps} {row.apps === 1 ? "Application" : "Applications"}
                         </span>
                       </div>
                       <div className="w-full bg-slate-100 dark:bg-slate-800 rounded-full h-2.5 overflow-hidden flex">
                         <div
                           className="bg-[#172554] dark:bg-blue-600 h-full rounded-full transition-all duration-500"
-                          style={{ width: `${Math.max(15, row.percent)}%` }}
+                          style={{ width: `${row.percent}%`, minWidth: row.apps > 0 ? "6%" : "0" }}
                         />
                       </div>
                     </div>
@@ -794,7 +825,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                       <Calendar size={18} className="text-purple-600 dark:text-purple-400" />
-                      Interviews
+                      Shortlisted &amp; Accepted
                     </h3>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 font-mono font-bold">
                       {scheduledInterviews.length}
@@ -803,7 +834,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
 
                   {scheduledInterviews.length === 0 ? (
                     <div className="p-6 text-center text-xs text-slate-400">
-                      No interviews scheduled yet. Recruiters will contact you when your application is shortlisted!
+                      Nothing here yet. Applications that employers shortlist or accept will appear here.
                     </div>
                   ) : (
                     <div className="space-y-3">
@@ -824,7 +855,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 </div>
 
                 <div className="pt-4 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-                  Confirmed interviews will be synchronized with your calendar.
+                  You are notified in the app and by email whenever an application status changes.
                 </div>
               </div>
             </div>
@@ -1161,49 +1192,59 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 Resume & Credentials
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Upload your latest resume to automatically submit with all future job applications
+                Your saved CV is sent automatically with new applications. You can still attach a different file for a
+                single application.
               </p>
             </div>
 
             <div className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-xs space-y-6">
-              {resumeData ? (
-                <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-lg bg-emerald-600 text-white">
+              {resumeData && (
+                <div className="p-4 rounded-xl border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/50 dark:bg-emerald-950/20 flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="p-2.5 rounded-lg bg-emerald-600 text-white shrink-0">
                       <FileText size={20} />
                     </div>
-                    <div>
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{resumeData.fileName}</h4>
+                    <div className="min-w-0">
+                      <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">{resumeData.fileName}</h4>
                       <p className="text-xs text-slate-500">
-                        {resumeData.fileSize} • Uploaded {resumeData.uploadedAt}
+                        {resumeData.uploadedAt
+                          ? `Uploaded ${new Date(resumeData.uploadedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+                          : "Saved in your profile"}
                       </p>
                     </div>
                   </div>
-                  <button
-                    onClick={handleDeleteResume}
-                    className="p-2 rounded-lg text-rose-600 hover:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-950/40 transition cursor-pointer"
-                    title="Remove Resume"
-                  >
-                    <Trash2 size={16} />
-                  </button>
-                </div>
-              ) : (
-                <label className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-2xl p-10 flex flex-col items-center justify-center gap-3 cursor-pointer transition">
-                  <UploadCloud size={36} className="text-blue-600 dark:text-blue-400" />
-                  <div className="text-center">
-                    <span className="text-sm font-bold text-slate-900 dark:text-white">
-                      Click to upload your resume
-                    </span>
-                    <p className="text-xs text-slate-500 mt-0.5">PDF or DOCX up to 10MB</p>
+                  <div className="flex items-center gap-2">
+                    <button
+                      onClick={() => handleViewCv("/candidates/me/resume")}
+                      className="px-3 py-1.5 rounded-lg text-xs font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 cursor-pointer"
+                    >
+                      View
+                    </button>
+                    <button
+                      onClick={handleDeleteResume}
+                      className="p-2 rounded-lg text-rose-600 hover:bg-rose-100 dark:text-rose-400 dark:hover:bg-rose-950/40 transition cursor-pointer"
+                      title="Remove CV"
+                    >
+                      <Trash2 size={16} />
+                    </button>
                   </div>
-                  <input
-                    type="file"
-                    accept=".pdf,.docx,.doc"
-                    onChange={handleResumeUpload}
-                    className="hidden"
-                  />
-                </label>
+                </div>
               )}
+
+              <label
+                className={`border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-blue-500 rounded-2xl p-10 flex flex-col items-center justify-center gap-3 transition ${
+                  isUploadingResume ? "opacity-60 pointer-events-none" : "cursor-pointer"
+                }`}
+              >
+                <UploadCloud size={36} className="text-blue-600 dark:text-blue-400" />
+                <div className="text-center">
+                  <span className="text-sm font-bold text-slate-900 dark:text-white">
+                    {isUploadingResume ? "Uploading..." : resumeData ? "Replace your CV" : "Click to upload your CV"}
+                  </span>
+                  <p className="text-xs text-slate-500 mt-0.5">PDF, DOC or DOCX up to 5 MB</p>
+                </div>
+                <input type="file" accept={CV_ACCEPT} onChange={handleResumeUpload} className="hidden" />
+              </label>
             </div>
           </div>
         )}
@@ -1373,6 +1414,23 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
                 <span className="text-slate-500">Date Applied:</span>
                 <span className="font-mono text-slate-700 dark:text-slate-300">{new Date(viewAppDetail.appliedAt).toLocaleString()}</span>
               </div>
+              {viewAppDetail.coverLetter && (
+                <div className="py-2 border-b border-slate-100 dark:border-slate-800">
+                  <span className="text-slate-500 block mb-1">Cover letter:</span>
+                  <p className="text-slate-700 dark:text-slate-300 whitespace-pre-line break-words text-xs">{viewAppDetail.coverLetter}</p>
+                </div>
+              )}
+              {viewAppDetail.hasCv && (
+                <div className="flex justify-between items-center py-2">
+                  <span className="text-slate-500">Submitted CV:</span>
+                  <button
+                    onClick={() => handleViewCv(`/applications/${viewAppDetail.id}/cv`)}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 cursor-pointer"
+                  >
+                    {viewAppDetail.resumeName || "View CV"}
+                  </button>
+                </div>
+              )}
             </div>
 
             <div className="flex justify-end pt-2">

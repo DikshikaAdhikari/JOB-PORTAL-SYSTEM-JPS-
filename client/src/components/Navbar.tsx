@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import NotificationBell from "./NotificationBell";
 import {
   Briefcase,
   Menu,
@@ -9,6 +10,7 @@ import {
   LayoutDashboard,
   Sun,
   Moon,
+  Bell,
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 
@@ -130,6 +132,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                   </button>
                 )}
 
+                <NotificationBell
+                  onViewAll={() => handleNavClick("notifications")}
+                  onOpenLink={(link) => handleNavClick(link)}
+                />
+
                 <div className="flex items-center gap-1.5 px-3 py-1.5 text-xs text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 rounded-xl border border-slate-200/60 dark:border-slate-700/60">
                   <User size={13} className="text-slate-500" />
                   <span className="font-semibold">{userSession.name}</span>
@@ -214,6 +221,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <LayoutDashboard size={16} />
                 <span>My Dashboard ({userSession.role})</span>
+              </button>
+              <button
+                onClick={() => handleNavClick("notifications")}
+                className="w-full text-left px-3.5 py-2 rounded-xl text-sm font-semibold text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer flex items-center gap-2"
+              >
+                <Bell size={16} className="text-blue-600" />
+                <span>Notifications</span>
               </button>
               {userSession.role === "RECRUITER" && (
                 <button

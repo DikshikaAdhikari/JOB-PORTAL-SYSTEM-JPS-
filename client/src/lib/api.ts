@@ -1,7 +1,7 @@
 // API types and helpers used by the client
 export type Role = "CANDIDATE" | "RECRUITER" | "ADMIN";
 export type JobStatus = "DRAFT" | "OPEN" | "CLOSED" | "PENDING" | "SUSPENDED";
-export type ApplicationStatus = "PENDING" | "SHORTLISTED" | "REJECTED";
+export type ApplicationStatus = "PENDING" | "REVIEWED" | "SHORTLISTED" | "ACCEPTED" | "REJECTED";
 export type UserStatus = "ACTIVE" | "INACTIVE" | "BANNED";
 
 export interface AuthUser {
@@ -265,12 +265,14 @@ export async function apiRequest<T>(
 
   const send = (authToken: string | null): Promise<Response> => {
     const headers: Record<string, string> = {};
-    if (body !== undefined) headers["Content-Type"] = "application/json";
+    // FormData (file uploads) must NOT get a JSON content type: the browser adds the multipart boundary itself.
+    const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+    if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
     if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
     return fetch(`${API_BASE_URL}${path}`, {
       method,
       headers,
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: body === undefined ? undefined : isForm ? (body as FormData) : JSON.stringify(body),
     });
   };
 

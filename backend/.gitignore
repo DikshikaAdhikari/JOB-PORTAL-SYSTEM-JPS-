@@ -1,22 +1,32 @@
-
 # Dependencies
 node_modules/
 
-# Build files
+# Build outputs
 dist/
 build/
 coverage/
+*.tsbuildinfo
 
 # Environment secrets
 .env
 .env.*
+.env.local
 !.env.example
+
+# Runtime uploads
+uploads/
 
 # Logs and caches
 *.log
 .cache/
 
-# OS and editor files
+# OS and IDE files
 .DS_Store
 Thumbs.db
 .vscode/
+.idea/
+
+# AI assistant workspace caches
+.agents/
+.claude/
+.windsurf/

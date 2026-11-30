@@ -7,7 +7,8 @@ export type ViewName =
   | "register"
   | "candidate-dashboard"
   | "recruiter-dashboard"
-  | "admin-dashboard";
+  | "admin-dashboard"
+  | "notifications";
 
 const VIEW_NAMES: readonly ViewName[] = [
   "home",
@@ -17,7 +18,11 @@ const VIEW_NAMES: readonly ViewName[] = [
   "candidate-dashboard",
   "recruiter-dashboard",
   "admin-dashboard",
+  "notifications",
 ];
+
+// Pages any signed-in user may open (every role).
+const AUTH_ONLY: readonly ViewName[] = ["notifications"];
 
 // Which role may open which protected page.
 const REQUIRED_ROLE: Partial<Record<ViewName, Role>> = {
@@ -61,6 +66,8 @@ export function resolveView(requested: ViewName, session: { role: string } | nul
     if (!session) return "login";
     return session.role === requiredRole ? requested : dashboardViewFor(session.role);
   }
+
+  if (AUTH_ONLY.includes(requested)) return session ? requested : "login";
 
   if ((requested === "login" || requested === "register") && session) {
     return dashboardViewFor(session.role);

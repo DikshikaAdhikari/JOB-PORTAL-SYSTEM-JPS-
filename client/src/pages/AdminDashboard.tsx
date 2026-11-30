@@ -20,9 +20,11 @@ import {
   PlayCircle,
   Menu,
   X,
+  FileText,
 } from "lucide-react";
 import { authStorage, apiRequest } from "../lib/api";
 import type { JobStatus } from "../lib/api";
+import { openCv } from "../lib/cv";
 import AdminAppearanceSettings from "../components/AdminAppearanceSettings";
 
 interface AdminDashboardProps {
@@ -132,6 +134,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
             <CheckCircle2 size={12} /> Shortlisted
+          </span>
+        );
+      case "ACCEPTED":
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/30">
+            <CheckCircle2 size={12} /> Accepted
+          </span>
+        );
+      case "REVIEWED":
+        return (
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30">
+            <CheckCircle2 size={12} /> Reviewed
           </span>
         );
       case "REJECTED":
@@ -870,7 +884,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div>{renderAppStatusBadge(app.status)}</div>
+                    <div className="flex items-center gap-3">
+                      {app.hasCv && (
+                        <button
+                          onClick={async () => {
+                            try {
+                              await openCv(`/applications/${app.id}/cv`);
+                            } catch (err: any) {
+                              showNotice(err.message || "Could not open CV", "error");
+                            }
+                          }}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-600 hover:bg-blue-100 dark:bg-blue-900/40 dark:text-blue-300 dark:hover:bg-blue-900/60 transition cursor-pointer"
+                          title="View submitted CV"
+                        >
+                          <FileText size={14} />
+                          <span>View CV</span>
+                        </button>
+                      )}
+                      <div>{renderAppStatusBadge(app.status)}</div>
+                    </div>
                   </div>
                 ))
               )}

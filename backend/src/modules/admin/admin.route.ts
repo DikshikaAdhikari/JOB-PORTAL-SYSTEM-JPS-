@@ -34,6 +34,8 @@ adminRouter.get("/stats", async (_req: AuthenticatedRequest, res: Response): Pro
       shortlistedApps,
       pendingApps,
       rejectedApps,
+      reviewedApps,
+      acceptedApps,
       recentUsers,
       recentJobs,
       recentApplications,
@@ -51,6 +53,8 @@ adminRouter.get("/stats", async (_req: AuthenticatedRequest, res: Response): Pro
       prisma.application.count({ where: { status: "SHORTLISTED" } }),
       prisma.application.count({ where: { status: "PENDING" } }),
       prisma.application.count({ where: { status: "REJECTED" } }),
+      prisma.application.count({ where: { status: "REVIEWED" } }),
+      prisma.application.count({ where: { status: "ACCEPTED" } }),
       prisma.user.findMany({
         take: 6,
         orderBy: { createdAt: "desc" },
@@ -99,6 +103,8 @@ adminRouter.get("/stats", async (_req: AuthenticatedRequest, res: Response): Pro
           shortlistedApps,
           pendingApps,
           rejectedApps,
+          reviewedApps,
+          acceptedApps,
         },
         recentActivity: {
           users: recentUsers,
@@ -109,6 +115,31 @@ adminRouter.get("/stats", async (_req: AuthenticatedRequest, res: Response): Pro
     });
   } catch (error) {
     console.error("[AdminRouter] GET /stats error:", error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+});
+
+// GET /api/admin/companies - Admin: all companies with their recruiter and job/application counts
+adminRouter.get("/companies", async (_req: AuthenticatedRequest, res: Response): Promise<void> => {
+  try {
+    const companies = await prisma.company.findMany({
+      orderBy: { createdAt: "desc" },
+      include: {
+        recruiter: { select: { id: true, name: true, user: { select: { id: true, email: true, status: true } } } },
+        _count: { select: { jobs: true } },
+        jobs: { select: { status: true, _count: { select: { applications: true } } } },
+      },
+    });
+
+    const data = companies.map(({ jobs, ...company }) => ({
+      ...company,
+      openJobs: jobs.filter((job) => job.status === "OPEN").length,
+      totalApplications: jobs.reduce((sum, job) => sum + job._count.applications, 0),
+    }));
+
+    res.json({ success: true, data });
+  } catch (error) {
+    console.error("[AdminRouter] GET /companies error:", error);
     res.status(500).json({ success: false, message: "Internal server error" });
   }
 });

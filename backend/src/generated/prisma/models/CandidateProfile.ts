@@ -31,6 +31,9 @@ export type CandidateProfileMinAggregateOutputType = {
   phone: string | null
   bio: string | null
   skills: string | null
+  resumePublicId: string | null
+  resumeName: string | null
+  resumeUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -42,6 +45,9 @@ export type CandidateProfileMaxAggregateOutputType = {
   phone: string | null
   bio: string | null
   skills: string | null
+  resumePublicId: string | null
+  resumeName: string | null
+  resumeUpdatedAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -53,6 +59,9 @@ export type CandidateProfileCountAggregateOutputType = {
   phone: number
   bio: number
   skills: number
+  resumePublicId: number
+  resumeName: number
+  resumeUpdatedAt: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -66,6 +75,9 @@ export type CandidateProfileMinAggregateInputType = {
   phone?: true
   bio?: true
   skills?: true
+  resumePublicId?: true
+  resumeName?: true
+  resumeUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -77,6 +89,9 @@ export type CandidateProfileMaxAggregateInputType = {
   phone?: true
   bio?: true
   skills?: true
+  resumePublicId?: true
+  resumeName?: true
+  resumeUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -88,6 +103,9 @@ export type CandidateProfileCountAggregateInputType = {
   phone?: true
   bio?: true
   skills?: true
+  resumePublicId?: true
+  resumeName?: true
+  resumeUpdatedAt?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -172,6 +190,9 @@ export type CandidateProfileGroupByOutputType = {
   phone: string | null
   bio: string | null
   skills: string | null
+  resumePublicId: string | null
+  resumeName: string | null
+  resumeUpdatedAt: Date | null
   createdAt: Date
   updatedAt: Date
   _count: CandidateProfileCountAggregateOutputType | null
@@ -204,6 +225,9 @@ export type CandidateProfileWhereInput = {
   phone?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   bio?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   skills?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumePublicId?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumeName?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumeUpdatedAt?: Prisma.DateTimeNullableFilter<"CandidateProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CandidateProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CandidateProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -218,6 +242,9 @@ export type CandidateProfileOrderByWithRelationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   skills?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeName?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
@@ -235,6 +262,9 @@ export type CandidateProfileWhereUniqueInput = Prisma.AtLeast<{
   phone?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   bio?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
   skills?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumePublicId?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumeName?: Prisma.StringNullableFilter<"CandidateProfile"> | string | null
+  resumeUpdatedAt?: Prisma.DateTimeNullableFilter<"CandidateProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"CandidateProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"CandidateProfile"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
@@ -249,6 +279,9 @@ export type CandidateProfileOrderByWithAggregationInput = {
   phone?: Prisma.SortOrderInput | Prisma.SortOrder
   bio?: Prisma.SortOrderInput | Prisma.SortOrder
   skills?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumePublicId?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeName?: Prisma.SortOrderInput | Prisma.SortOrder
+  resumeUpdatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.CandidateProfileCountOrderByAggregateInput
@@ -266,6 +299,9 @@ export type CandidateProfileScalarWhereWithAggregatesInput = {
   phone?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
   bio?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
   skills?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
+  resumePublicId?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
+  resumeName?: Prisma.StringNullableWithAggregatesFilter<"CandidateProfile"> | string | null
+  resumeUpdatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"CandidateProfile"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"CandidateProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"CandidateProfile"> | Date | string
 }
@@ -276,6 +312,9 @@ export type CandidateProfileCreateInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
@@ -290,6 +329,9 @@ export type CandidateProfileUncheckedCreateInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -302,6 +344,9 @@ export type CandidateProfileUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCandidateProfileNestedInput
@@ -316,6 +361,9 @@ export type CandidateProfileUncheckedUpdateInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -329,6 +377,9 @@ export type CandidateProfileCreateManyInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -339,6 +390,9 @@ export type CandidateProfileUpdateManyMutationInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -350,6 +404,9 @@ export type CandidateProfileUncheckedUpdateManyInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -366,6 +423,9 @@ export type CandidateProfileCountOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   skills?: Prisma.SortOrder
+  resumePublicId?: Prisma.SortOrder
+  resumeName?: Prisma.SortOrder
+  resumeUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -377,6 +437,9 @@ export type CandidateProfileMaxOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   skills?: Prisma.SortOrder
+  resumePublicId?: Prisma.SortOrder
+  resumeName?: Prisma.SortOrder
+  resumeUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -388,6 +451,9 @@ export type CandidateProfileMinOrderByAggregateInput = {
   phone?: Prisma.SortOrder
   bio?: Prisma.SortOrder
   skills?: Prisma.SortOrder
+  resumePublicId?: Prisma.SortOrder
+  resumeName?: Prisma.SortOrder
+  resumeUpdatedAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -433,6 +499,10 @@ export type NullableStringFieldUpdateOperationsInput = {
   set?: string | null
 }
 
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
 export type CandidateProfileCreateNestedOneWithoutApplicationsInput = {
   create?: Prisma.XOR<Prisma.CandidateProfileCreateWithoutApplicationsInput, Prisma.CandidateProfileUncheckedCreateWithoutApplicationsInput>
   connectOrCreate?: Prisma.CandidateProfileCreateOrConnectWithoutApplicationsInput
@@ -467,6 +537,9 @@ export type CandidateProfileCreateWithoutUserInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationCreateNestedManyWithoutCandidateInput
@@ -479,6 +552,9 @@ export type CandidateProfileUncheckedCreateWithoutUserInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -507,6 +583,9 @@ export type CandidateProfileUpdateWithoutUserInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUpdateManyWithoutCandidateNestedInput
@@ -519,6 +598,9 @@ export type CandidateProfileUncheckedUpdateWithoutUserInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -531,6 +613,9 @@ export type CandidateProfileCreateWithoutApplicationsInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
@@ -544,6 +629,9 @@ export type CandidateProfileUncheckedCreateWithoutApplicationsInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   savedJobs?: Prisma.SavedJobUncheckedCreateNestedManyWithoutCandidateInput
@@ -571,6 +659,9 @@ export type CandidateProfileUpdateWithoutApplicationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCandidateProfileNestedInput
@@ -584,6 +675,9 @@ export type CandidateProfileUncheckedUpdateWithoutApplicationsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   savedJobs?: Prisma.SavedJobUncheckedUpdateManyWithoutCandidateNestedInput
@@ -595,6 +689,9 @@ export type CandidateProfileCreateWithoutSavedJobsInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutCandidateProfileInput
@@ -608,6 +705,9 @@ export type CandidateProfileUncheckedCreateWithoutSavedJobsInput = {
   phone?: string | null
   bio?: string | null
   skills?: string | null
+  resumePublicId?: string | null
+  resumeName?: string | null
+  resumeUpdatedAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   applications?: Prisma.ApplicationUncheckedCreateNestedManyWithoutCandidateInput
@@ -635,6 +735,9 @@ export type CandidateProfileUpdateWithoutSavedJobsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutCandidateProfileNestedInput
@@ -648,6 +751,9 @@ export type CandidateProfileUncheckedUpdateWithoutSavedJobsInput = {
   phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bio?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   skills?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumePublicId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  resumeUpdatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   applications?: Prisma.ApplicationUncheckedUpdateManyWithoutCandidateNestedInput
@@ -700,6 +806,9 @@ export type CandidateProfileSelect<ExtArgs extends runtime.Types.Extensions.Inte
   phone?: boolean
   bio?: boolean
   skills?: boolean
+  resumePublicId?: boolean
+  resumeName?: boolean
+  resumeUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -715,6 +824,9 @@ export type CandidateProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Ty
   phone?: boolean
   bio?: boolean
   skills?: boolean
+  resumePublicId?: boolean
+  resumeName?: boolean
+  resumeUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -727,6 +839,9 @@ export type CandidateProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Ty
   phone?: boolean
   bio?: boolean
   skills?: boolean
+  resumePublicId?: boolean
+  resumeName?: boolean
+  resumeUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -739,11 +854,14 @@ export type CandidateProfileSelectScalar = {
   phone?: boolean
   bio?: boolean
   skills?: boolean
+  resumePublicId?: boolean
+  resumeName?: boolean
+  resumeUpdatedAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type CandidateProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "bio" | "skills" | "createdAt" | "updatedAt", ExtArgs["result"]["candidateProfile"]>
+export type CandidateProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "name" | "phone" | "bio" | "skills" | "resumePublicId" | "resumeName" | "resumeUpdatedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["candidateProfile"]>
 export type CandidateProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   applications?: boolean | Prisma.CandidateProfile$applicationsArgs<ExtArgs>
@@ -771,6 +889,9 @@ export type $CandidateProfilePayload<ExtArgs extends runtime.Types.Extensions.In
     phone: string | null
     bio: string | null
     skills: string | null
+    resumePublicId: string | null
+    resumeName: string | null
+    resumeUpdatedAt: Date | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["candidateProfile"]>
@@ -1205,6 +1326,9 @@ export interface CandidateProfileFieldRefs {
   readonly phone: Prisma.FieldRef<"CandidateProfile", 'String'>
   readonly bio: Prisma.FieldRef<"CandidateProfile", 'String'>
   readonly skills: Prisma.FieldRef<"CandidateProfile", 'String'>
+  readonly resumePublicId: Prisma.FieldRef<"CandidateProfile", 'String'>
+  readonly resumeName: Prisma.FieldRef<"CandidateProfile", 'String'>
+  readonly resumeUpdatedAt: Prisma.FieldRef<"CandidateProfile", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"CandidateProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"CandidateProfile", 'DateTime'>
 }

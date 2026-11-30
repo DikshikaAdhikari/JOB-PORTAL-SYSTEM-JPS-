@@ -41,7 +41,9 @@ export type JobStatus = (typeof JobStatus)[keyof typeof JobStatus]
 export const ApplicationStatus = {
   PENDING: 'PENDING',
   SHORTLISTED: 'SHORTLISTED',
-  REJECTED: 'REJECTED'
+  REJECTED: 'REJECTED',
+  REVIEWED: 'REVIEWED',
+  ACCEPTED: 'ACCEPTED'
 } as const
 
 export type ApplicationStatus = (typeof ApplicationStatus)[keyof typeof ApplicationStatus]

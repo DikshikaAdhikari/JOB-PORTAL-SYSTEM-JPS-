@@ -39,12 +39,32 @@ recruiterRouter.patch(
   async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
       const userId = req.user?.id as string;
-      const { name, phone, position } = req.body;
+      const { name, phone, position } = (req.body ?? {}) as Record<string, unknown>;
+      const data: { name?: string; phone?: string | null; position?: string | null } = {};
 
-      const updated = await prisma.recruiterProfile.update({
-        where: { userId },
-        data: { name, phone, position },
-      });
+      if (name !== undefined) {
+        if (typeof name !== "string" || name.trim() === "" || name.trim().length > 100) {
+          res.status(400).json({ success: false, message: "Name is required and must be 100 characters or fewer" });
+          return;
+        }
+        data.name = name.trim();
+      }
+      if (phone !== undefined) {
+        if (typeof phone !== "string" || phone.length > 30) {
+          res.status(400).json({ success: false, message: "Phone must be 30 characters or fewer" });
+          return;
+        }
+        data.phone = phone.trim() === "" ? null : phone.trim();
+      }
+      if (position !== undefined) {
+        if (typeof position !== "string" || position.length > 100) {
+          res.status(400).json({ success: false, message: "Position must be 100 characters or fewer" });
+          return;
+        }
+        data.position = position.trim() === "" ? null : position.trim();
+      }
+
+      const updated = await prisma.recruiterProfile.update({ where: { userId }, data });
 
       res.json({ success: true, data: updated });
     } catch (error) {

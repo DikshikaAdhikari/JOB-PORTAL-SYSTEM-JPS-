@@ -18,14 +18,15 @@ import FindJobsPage from "./pages/FindJobsPage";
 import CandidateDashboard from "./pages/CandidateDashboard";
 import RecruiterDashboard from "./pages/RecruiterDashboard";
 import AdminDashboard from "./pages/AdminDashboard";
+import NotificationsPage from "./pages/NotificationsPage";
 
 import { CheckCircle2, X } from "lucide-react";
 
 // Auth + data helpers
 import { apiRequest, authStorage, SESSION_ENDED_EVENT } from "./lib/api";
 import type { SessionEndReason } from "./lib/api";
-import { fetchOpenJobs } from "./lib/job.ts";
-import type { ApiJob } from "./lib/job.ts";
+import { fetchOpenJobs } from "./lib/jobs";
+import type { ApiJob } from "./lib/jobs";
 import { dashboardViewFor, isViewName, resolveView, viewFromHash } from "./lib/route.ts";
 import type { ViewName } from "./lib/route.ts";
 
@@ -207,6 +208,7 @@ export default function App() {
 
   const handleApplySuccess = (jobTitle: string) => {
     showToast(`Application for "${jobTitle}" submitted!`);
+    setDashboardKey((k) => k + 1); // reloads the candidate dashboard so the new application shows up
     loadJobs(); // refreshes the applicant counts
   };
 
@@ -291,9 +293,18 @@ export default function App() {
           />
         )}
 
+        {activeView === "notifications" && (
+          <NotificationsPage
+            onOpenLink={(link) => {
+              if (isViewName(link)) navigateTo(link);
+            }}
+          />
+        )}
+
         {/* Role-based Dashboards */}
         {activeView === "candidate-dashboard" && (
           <CandidateDashboard
+            key={dashboardKey}
             userName={userSession?.name || "Candidate"}
             onBrowseJobs={() => navigateTo("find-jobs")}
             onLogout={handleLogout}

@@ -58,6 +58,7 @@ export const ModelName = {
   Job: 'Job',
   Application: 'Application',
   SavedJob: 'SavedJob',
+  Notification: 'Notification',
   SystemSetting: 'SystemSetting'
 } as const
 
@@ -97,6 +98,9 @@ export const CandidateProfileScalarFieldEnum = {
   phone: 'phone',
   bio: 'bio',
   skills: 'skills',
+  resumePublicId: 'resumePublicId',
+  resumeName: 'resumeName',
+  resumeUpdatedAt: 'resumeUpdatedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -151,6 +155,9 @@ export const ApplicationScalarFieldEnum = {
   candidateId: 'candidateId',
   jobId: 'jobId',
   status: 'status',
+  coverLetter: 'coverLetter',
+  resumePublicId: 'resumePublicId',
+  resumeName: 'resumeName',
   appliedAt: 'appliedAt',
   updatedAt: 'updatedAt'
 } as const
@@ -166,6 +173,20 @@ export const SavedJobScalarFieldEnum = {
 } as const
 
 export type SavedJobScalarFieldEnum = (typeof SavedJobScalarFieldEnum)[keyof typeof SavedJobScalarFieldEnum]
+
+
+export const NotificationScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  type: 'type',
+  title: 'title',
+  message: 'message',
+  link: 'link',
+  isRead: 'isRead',
+  createdAt: 'createdAt'
+} as const
+
+export type NotificationScalarFieldEnum = (typeof NotificationScalarFieldEnum)[keyof typeof NotificationScalarFieldEnum]
 
 
 export const SystemSettingScalarFieldEnum = {
