@@ -209,6 +209,7 @@ Open the local frontend URL displayed in your terminal.
 
 > **Important:** Configure your database, JWT secrets, Cloudinary credentials, and other required environment variables before running the application. Never commit your actual `.env` files or passwords.
 
+
 ## 🔑 User Roles
 
 | Role | Access |
@@ -216,6 +217,7 @@ Open the local frontend URL displayed in your terminal.
 | Candidate | Explore jobs and manage applications |
 | Recruiter | Manage job postings and applications |
 | Admin | Manage and configure the platform |
+
 
 ## 🎯 Project Goals
 
@@ -226,6 +228,7 @@ Open the local frontend URL displayed in your terminal.
 - Work with PostgreSQL and Prisma ORM.
 - Improve frontend design and user experience.
 - Understand real-world application architecture.
+
 
 ## 🚧 Development Status
 
