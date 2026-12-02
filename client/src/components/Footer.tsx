@@ -1,9 +1,41 @@
 import React, { useState } from "react";
-import { Briefcase, Send, CheckCircle2 } from "lucide-react";
+import { Briefcase, Send, CheckCircle2, X } from "lucide-react";
 
-export const Footer: React.FC = () => {
+interface FooterProps {
+  onNavigate?: (view: string) => void;
+}
+
+const INFO_CONTENT: Record<string, { title: string; body: string }> = {
+  about: {
+    title: "About JPS (Job Portal System)",
+    body: "JPS connects candidates and employers directly based on demonstrated skills, structured applications, and transparent hiring stages.",
+  },
+  contact: {
+    title: "Contact & Support",
+    body: "For account assistance, employer verification, or platform inquiries, please reach out to your organization's JPS administrator.",
+  },
+  help: {
+    title: "Help Center",
+    body: "Candidates can browse open roles, upload a PDF/DOC/DOCX CV, and track application status in real time. Employers can post jobs, review CVs, and shortlist applicants from their dashboard.",
+  },
+  privacy: {
+    title: "Privacy Policy",
+    body: "Your profile details and uploaded CVs are shared only with employers when you apply to a role. CVs are served via private, short-lived links.",
+  },
+  terms: {
+    title: "Terms of Service",
+    body: "Employers must post genuine open roles and treat candidate information confidentially. Accounts that violate platform rules may be suspended.",
+  },
+  security: {
+    title: "Security Center",
+    body: "JPS uses hashed passwords, short-lived JWT access tokens, refresh token verification, and role-based access control on every API endpoint.",
+  },
+};
+
+export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [infoKey, setInfoKey] = useState<string | null>(null);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -13,6 +45,15 @@ export const Footer: React.FC = () => {
       setTimeout(() => setSubscribed(false), 5000);
     }
   };
+
+  const scrollToSection = (sectionId: string) => {
+    if (onNavigate) onNavigate("home");
+    window.setTimeout(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    }, 60);
+  };
+
+  const activeInfo = infoKey ? INFO_CONTENT[infoKey] : null;
 
   return (
     <footer className="bg-[#0f172a] text-slate-300 pt-16 pb-12 border-t border-slate-800">
@@ -66,63 +107,148 @@ export const Footer: React.FC = () => {
           <div>
             <h4 className="text-white font-bold text-sm mb-4 tracking-tight">Candidates</h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li><a href="#jobs" className="hover:text-white transition-colors">Explore Jobs</a></li>
-              <li><a href="#employees-section" className="hover:text-white transition-colors">Browse Recruiters</a></li>
-              <li><a href="#salaries" className="hover:text-white transition-colors">Salary Calculator</a></li>
-              <li><a href="#companies-section" className="hover:text-white transition-colors">Company Reviews</a></li>
+              <li>
+                <button type="button" onClick={() => onNavigate?.("find-jobs")} className="hover:text-white transition-colors cursor-pointer">
+                  Explore Jobs
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => scrollToSection("jobs")} className="hover:text-white transition-colors cursor-pointer">
+                  Latest Openings
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => scrollToSection("companies-section")} className="hover:text-white transition-colors cursor-pointer">
+                  Hiring Companies
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate?.("register")} className="hover:text-white transition-colors cursor-pointer">
+                  Create Candidate Profile
+                </button>
+              </li>
             </ul>
           </div>
 
-          {/* Company Column (matching Image 3) */}
+          {/* Company Column */}
           <div>
-            <h4 className="text-white font-bold text-sm mb-4 tracking-tight">Company</h4>
+            <h4 className="text-white font-bold text-sm mb-4 tracking-tight">Platform</h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li><a href="#about" className="hover:text-white transition-colors">About Us</a></li>
-              <li><a href="#careers" className="hover:text-white transition-colors">Careers</a></li>
-              <li><a href="#press" className="hover:text-white transition-colors">Press & News</a></li>
-              <li><a href="#contact" className="hover:text-white transition-colors">Contact</a></li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("about")} className="hover:text-white transition-colors cursor-pointer">
+                  About Us
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate?.("find-jobs")} className="hover:text-white transition-colors cursor-pointer">
+                  Open Roles
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("contact")} className="hover:text-white transition-colors cursor-pointer">
+                  Contact
+                </button>
+              </li>
             </ul>
           </div>
 
-          {/* Resources Column (matching Image 3) */}
+          {/* Resources Column */}
           <div>
             <h4 className="text-white font-bold text-sm mb-4 tracking-tight">Resources</h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li><a href="#blog" className="hover:text-white transition-colors">Blog</a></li>
-              <li><a href="#guides" className="hover:text-white transition-colors">Career Guides</a></li>
-              <li><a href="#employers" className="hover:text-white transition-colors">For Employers</a></li>
-              <li><a href="#help" className="hover:text-white transition-colors">Help Center</a></li>
+              <li>
+                <button type="button" onClick={() => onNavigate?.("register")} className="hover:text-white transition-colors cursor-pointer">
+                  For Employers
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => onNavigate?.("login")} className="hover:text-white transition-colors cursor-pointer">
+                  Sign In
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("help")} className="hover:text-white transition-colors cursor-pointer">
+                  Help Center
+                </button>
+              </li>
             </ul>
           </div>
 
-          {/* Legal Column (matching Image 3) */}
+          {/* Legal Column */}
           <div>
             <h4 className="text-white font-bold text-sm mb-4 tracking-tight">Legal</h4>
             <ul className="space-y-2.5 text-sm text-slate-400">
-              <li><a href="#privacy" className="hover:text-white transition-colors">Privacy Policy</a></li>
-              <li><a href="#terms" className="hover:text-white transition-colors">Terms of Service</a></li>
-              <li><a href="#cookies" className="hover:text-white transition-colors">Cookie Preferences</a></li>
-              <li><a href="#security" className="hover:text-white transition-colors">Security Center</a></li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("privacy")} className="hover:text-white transition-colors cursor-pointer">
+                  Privacy Policy
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("terms")} className="hover:text-white transition-colors cursor-pointer">
+                  Terms of Service
+                </button>
+              </li>
+              <li>
+                <button type="button" onClick={() => setInfoKey("security")} className="hover:text-white transition-colors cursor-pointer">
+                  Security Center
+                </button>
+              </li>
             </ul>
           </div>
         </div>
 
-        {/* Bottom Bar matching Image 3 */}
+        {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© 2026 JPS (Job Portal System). All rights reserved.</p>
           <div className="flex items-center gap-6">
-            {["Twitter", "LinkedIn", "Instagram", "GitHub"].map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="hover:text-white transition-colors font-medium"
-              >
-                {item}
-              </a>
-            ))}
+            <button type="button" onClick={() => setInfoKey("privacy")} className="hover:text-white transition-colors font-medium cursor-pointer">
+              Privacy
+            </button>
+            <button type="button" onClick={() => setInfoKey("terms")} className="hover:text-white transition-colors font-medium cursor-pointer">
+              Terms
+            </button>
+            <button type="button" onClick={() => setInfoKey("security")} className="hover:text-white transition-colors font-medium cursor-pointer">
+              Security
+            </button>
           </div>
         </div>
       </div>
+
+      {activeInfo && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setInfoKey(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white dark:bg-slate-900 text-slate-900 dark:text-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-base font-bold">{activeInfo.title}</h3>
+              <button
+                type="button"
+                onClick={() => setInfoKey(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 cursor-pointer"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </div>
+            <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">{activeInfo.body}</p>
+            <div className="pt-2 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setInfoKey(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </footer>
   );
 };

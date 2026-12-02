@@ -6,12 +6,19 @@ import apiRouter from "./routes/index.js";
 const app = express();
 
 app.disable("x-powered-by");
+app.set("trust proxy", 1);
 
-// CLIENT_URL may hold one origin or several, separated by commas
+// CLIENT_URL may hold one origin or several, separated by commas or whitespace
 // (e.g. "http://localhost:5173,https://jps.example.com").
-const allowedOrigins = env.CLIENT_URL.split(",")
-  .map((origin) => origin.trim().replace(/\/+$/, ""))
-  .filter((origin) => origin.length > 0);
+const DEFAULT_PRODUCTION_ORIGINS = ["https://job-portal-system-jps-murex.vercel.app"];
+const allowedOrigins = Array.from(
+  new Set([
+    ...env.CLIENT_URL.split(/[\s,]+/)
+      .map((origin) => origin.trim().replace(/\/+$/, ""))
+      .filter((origin) => origin.length > 0),
+    ...DEFAULT_PRODUCTION_ORIGINS,
+  ])
+);
 
 // --- Middleware ---
 app.use(

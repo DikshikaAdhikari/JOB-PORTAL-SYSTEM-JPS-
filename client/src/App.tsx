@@ -27,7 +27,7 @@ import { apiRequest, authStorage, SESSION_ENDED_EVENT } from "./lib/api";
 import type { SessionEndReason } from "./lib/api";
 import { fetchOpenJobs } from "./lib/jobs";
 import type { ApiJob } from "./lib/jobs";
-import { dashboardViewFor, isViewName, resolveView, viewFromHash } from "./lib/route.ts";
+import { dashboardViewFor, isViewName, resolveView, viewFromHash, viewFromLocation } from "./lib/route.ts";
 import type { ViewName } from "./lib/route.ts";
 
 type UserSession = { role: string; name: string; email: string };
@@ -61,7 +61,7 @@ export default function App() {
   }, []);
 
   const [currentView, setCurrentView] = useState<ViewName>(() =>
-    resolveView(viewFromHash(window.location.hash) ?? "home", readStoredSession())
+    resolveView(viewFromLocation(window.location) ?? "home", readStoredSession())
   );
 
   // Live jobs from the backend
@@ -111,7 +111,12 @@ export default function App() {
   // Sync hash routing (also protects dashboard pages: no session or wrong role -> redirected)
   useEffect(() => {
     const syncFromHash = () => {
-      const requested = viewFromHash(window.location.hash) ?? "home";
+      const rawHash = window.location.hash;
+      const hashView = viewFromHash(rawHash);
+      // Ignore in-page anchor hashes (e.g. #jobs, #companies-section) so they don't overwrite the active view.
+      if (rawHash && rawHash !== "#" && !hashView) return;
+
+      const requested = hashView ?? viewFromLocation(window.location) ?? "home";
       const resolved = resolveView(requested, sessionRef.current);
       setCurrentView(resolved);
       if (resolved !== requested) writeHash(resolved);
@@ -239,7 +244,12 @@ export default function App() {
       <Navbar
         currentView={activeView}
         onNavigate={(view) => {
-          if (isViewName(view)) navigateTo(view);
+          if (isViewName(view)) {
+            if (view === "find-jobs") {
+              setSearchParams({ keyword: "", location: "", category: "" });
+            }
+            navigateTo(view);
+          }
         }}
         userSession={userSession}
         onLogout={handleLogout}
@@ -267,6 +277,7 @@ export default function App() {
 
         {activeView === "find-jobs" && (
           <FindJobsPage
+            key={`${searchParams.keyword}|${searchParams.location}|${searchParams.category}`}
             jobs={jobs}
             loading={jobsLoading}
             error={jobsError}
@@ -348,7 +359,16 @@ export default function App() {
         onCreated={handleJobCreated}
       />
 
-      <Footer />
+      <Footer
+        onNavigate={(view) => {
+          if (isViewName(view)) {
+            if (view === "find-jobs") {
+              setSearchParams({ keyword: "", location: "", category: "" });
+            }
+            navigateTo(view);
+          }
+        }}
+      />
     </div>
   );
 }

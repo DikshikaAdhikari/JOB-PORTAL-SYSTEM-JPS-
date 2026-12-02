@@ -134,7 +134,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
       }
 
       // 3. Fetch All Open Jobs from Backend
-      const jobsRes = await apiRequest<any>("/jobs");
+      const jobsRes = await apiRequest<any>("/jobs?limit=100");
       if (jobsRes.success && jobsRes.data) {
         setJobs(jobsRes.data);
       }
@@ -146,6 +146,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
       }
     } catch (err: any) {
       console.error("Failed to load candidate data:", err);
+      showNotice(err?.message || "Could not load dashboard data. Please refresh.", "error");
     } finally {
       setLoading(false);
     }
@@ -167,6 +168,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
       // Applying needs a CV and an optional cover letter, so the shared apply window handles it.
       const matchedJob = jobs.find((j) => j.id === jobId);
       if (onApplyToJob && matchedJob) {
+        setSelectedJobDetail(null);
         onApplyToJob(matchedJob);
         return;
       }
@@ -571,7 +573,7 @@ export const CandidateDashboard: React.FC<CandidateDashboardProps> = ({
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 overflow-y-auto min-h-screen">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
+        <header className="sticky top-16 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex-1 max-w-xl">
             <div className="relative">
               <Search

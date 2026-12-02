@@ -23,7 +23,7 @@ import {
   FileText,
 } from "lucide-react";
 import { authStorage, apiRequest } from "../lib/api";
-import type { JobStatus } from "../lib/api";
+import type { JobStatus, UserStatus } from "../lib/api";
 import { openCv } from "../lib/cv";
 import AdminAppearanceSettings from "../components/AdminAppearanceSettings";
 
@@ -77,6 +77,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (appRes.success && appRes.data) setApplications(appRes.data);
     } catch (err: any) {
       console.error("Failed to load admin data:", err);
+      showNotice(err?.message || "Failed to load admin dashboard data.", "error");
     } finally {
       setLoading(false);
     }
@@ -124,6 +125,53 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
     } catch (err: any) {
       showNotice(err.message || "Failed to update job status", "error");
+    }
+  };
+
+  // Admin change user account status (ACTIVE, INACTIVE, BANNED)
+  const handleChangeUserStatus = async (userId: string, newStatus: UserStatus, displayName: string) => {
+    try {
+      const token = authStorage.getAccessToken();
+      const res = await apiRequest<any>(`/admin/users/${userId}/status`, {
+        method: "PATCH",
+        body: { status: newStatus },
+        token,
+      });
+
+      if (res.success) {
+        showNotice(`${displayName}'s account status updated to ${newStatus}`);
+        setCandidates((prev) =>
+          prev.map((c) => (c.user?.id === userId ? { ...c, user: { ...c.user, status: newStatus } } : c))
+        );
+        setRecruiters((prev) =>
+          prev.map((r) => (r.user?.id === userId ? { ...r, user: { ...r.user, status: newStatus } } : r))
+        );
+      }
+    } catch (err: any) {
+      showNotice(err.message || "Failed to update user status", "error");
+    }
+  };
+
+  const renderUserStatusBadge = (status?: string) => {
+    switch (status) {
+      case "BANNED":
+        return (
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/30 font-semibold">
+            Banned
+          </span>
+        );
+      case "INACTIVE":
+        return (
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 font-semibold">
+            Inactive
+          </span>
+        );
+      default:
+        return (
+          <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold">
+            Active
+          </span>
+        );
     }
   };
 
@@ -246,7 +294,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               : "bg-white dark:bg-slate-900 text-rose-600 dark:text-rose-400 border-rose-500/40"
           }`}
         >
-          <CheckCircle2 size={18} />
+          {notification.type === "success" ? <CheckCircle2 size={18} /> : <AlertTriangle size={18} />}
           <span>{notification.text}</span>
         </div>
       )}
@@ -428,7 +476,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 overflow-y-auto min-h-screen">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
+        <header className="sticky top-16 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex-1 max-w-md">
             <div className="relative">
               <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -652,7 +700,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* Status Filter Tabs */}
               <div className="flex items-center gap-1.5 p-1 bg-slate-200/60 dark:bg-slate-800 rounded-xl overflow-x-auto text-xs">
-                {["ALL", "OPEN", "PENDING", "SUSPENDED", "CLOSED"].map((status) => (
+                {["ALL", "OPEN", "PENDING", "DRAFT", "SUSPENDED", "CLOSED"].map((status) => (
                   <button
                     key={status}
                     onClick={() => setJobStatusFilter(status)}
@@ -787,9 +835,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </p>
                       )}
                     </div>
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 font-semibold self-start sm:self-auto">
-                      Active
-                    </span>
+                    <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                      {renderUserStatusBadge(c.user?.status)}
+                      {c.user?.id && (
+                        <>
+                          {c.user?.status !== "ACTIVE" && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeUserStatus(c.user.id, "ACTIVE", c.name)}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100 cursor-pointer"
+                            >
+                              Activate
+                            </button>
+                          )}
+                          {c.user?.status !== "BANNED" && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeUserStatus(c.user.id, "BANNED", c.name)}
+                              className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold hover:bg-rose-100 cursor-pointer"
+                            >
+                              Ban
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))
               )}
@@ -837,9 +907,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         {r.phone && <span>📞 {r.phone}</span>}
                       </div>
                     </div>
-                    <span className="text-[11px] px-2.5 py-1 rounded-full bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/30 font-semibold self-start sm:self-auto">
-                      Recruiter
-                    </span>
+                    <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
+                      {renderUserStatusBadge(r.user?.status)}
+                      {r.user?.id && (
+                        <>
+                          {r.user?.status !== "ACTIVE" && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeUserStatus(r.user.id, "ACTIVE", r.name)}
+                              className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-[11px] font-bold hover:bg-emerald-100 cursor-pointer"
+                            >
+                              Activate
+                            </button>
+                          )}
+                          {r.user?.status !== "BANNED" && (
+                            <button
+                              type="button"
+                              onClick={() => handleChangeUserStatus(r.user.id, "BANNED", r.name)}
+                              className="px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-[11px] font-bold hover:bg-rose-100 cursor-pointer"
+                            >
+                              Ban
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
                   </div>
                 ))
               )}

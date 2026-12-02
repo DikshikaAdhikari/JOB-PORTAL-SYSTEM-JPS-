@@ -49,6 +49,7 @@ export const env = {
   JWT_EXPIRES_IN: optional("JWT_EXPIRES_IN", "15m"),
   JWT_REFRESH_EXPIRES_IN: optional("JWT_REFRESH_EXPIRES_IN", "7d"),
   CLIENT_URL: optional("CLIENT_URL", "http://localhost:5173"),
+  PUBLIC_URL: optional("PUBLIC_URL", optional("RENDER_EXTERNAL_URL", "")),
   // Cloudinary (CV storage). Optional at boot: CV upload answers 503 until these are set.
   CLOUDINARY_CLOUD_NAME: optional("CLOUDINARY_CLOUD_NAME", ""),
   CLOUDINARY_API_KEY: optional("CLOUDINARY_API_KEY", ""),

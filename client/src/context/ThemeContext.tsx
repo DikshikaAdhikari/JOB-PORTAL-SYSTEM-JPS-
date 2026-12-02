@@ -191,13 +191,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       }
       return false;
     } catch (err) {
-      console.error("Failed to save appearance settings to server, saving locally:", err);
-      // Fallback to local save
-      setSettings(toSave);
-      setSavedBaseline(toSave);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
-      applyToDOM(toSave);
-      return true;
+      console.error("Failed to save appearance settings to server:", err);
+      return false;
     } finally {
       setIsSaving(false);
     }

@@ -38,6 +38,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
+  const [policyModal, setPolicyModal] = useState<"terms" | "privacy" | null>(null);
   const { settings } = useTheme();
 
   const handleRegister = async (e: React.FormEvent) => {
@@ -82,13 +83,20 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
     setIsLoading(true);
 
     try {
+      const candidateBio = [
+        targetTitle.trim(),
+        portfolioUrl.trim() ? `Portfolio: ${portfolioUrl.trim()}` : "",
+      ]
+        .filter(Boolean)
+        .join(" | ");
+
       const result = await apiPost<RegisterResponse>("/auth/register", {
         email,
         password,
         role: role.toUpperCase(),
         name: fullName,
         // Candidate fields
-        ...(role === "Candidate" ? { bio: targetTitle, skills: experienceLevel } : {}),
+        ...(role === "Candidate" ? { bio: candidateBio, skills: experienceLevel } : {}),
         // Recruiter fields
         ...(role === "Recruiter"
           ? { companyName, position: recruiterPosition }
@@ -388,8 +396,23 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
                 className="w-4 h-4 mt-0.5 rounded text-blue-600 focus:ring-blue-500 border-slate-300 cursor-pointer"
               />
               <span className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                I agree to the <a href="#terms" className="text-blue-600 dark:text-blue-400 underline font-semibold">Terms of Service</a>,{" "}
-                <a href="#privacy" className="text-blue-600 dark:text-blue-400 underline font-semibold">Privacy Policy</a>, and account access policies.
+                I agree to the{" "}
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal("terms")}
+                  className="text-blue-600 dark:text-blue-400 underline font-semibold cursor-pointer"
+                >
+                  Terms of Service
+                </button>
+                ,{" "}
+                <button
+                  type="button"
+                  onClick={() => setPolicyModal("privacy")}
+                  className="text-blue-600 dark:text-blue-400 underline font-semibold cursor-pointer"
+                >
+                  Privacy Policy
+                </button>
+                , and account access policies.
               </span>
             </label>
           </div>
@@ -425,6 +448,38 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({
           </p>
         </div>
       </div>
+
+      {policyModal && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4"
+          onClick={() => setPolicyModal(null)}
+          role="dialog"
+          aria-modal="true"
+        >
+          <div
+            className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
+              {policyModal === "terms" ? "Terms of Service" : "Privacy Policy"}
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {policyModal === "terms"
+                ? "By registering on JPS, you agree to provide accurate account details, post or apply to genuine roles, and follow platform conduct guidelines."
+                : "Your account credentials are encrypted, and uploaded CVs are shared only with recruiters for the jobs you apply to via private, short-lived links."}
+            </p>
+            <div className="flex justify-end pt-2">
+              <button
+                type="button"
+                onClick={() => setPolicyModal(null)}
+                className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-200 cursor-pointer"
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

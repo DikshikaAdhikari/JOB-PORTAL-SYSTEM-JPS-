@@ -320,7 +320,12 @@ applicationRouter.get(
         res.status(503).json({ success: false, message: "CV storage is not configured on the server" });
         return;
       }
-      res.json({ success: true, data: { url: signedCvUrl(resumePublicId), fileName: resumeName ?? "cv" } });
+      const host = req.get("host");
+      const requestOrigin = host ? `${req.protocol}://${host}` : undefined;
+      res.json({
+        success: true,
+        data: { url: signedCvUrl(resumePublicId, requestOrigin), fileName: resumeName ?? "cv" },
+      });
     } catch (error) {
       console.error("[ApplicationRouter] GET /:id/cv error:", error);
       res.status(500).json({ success: false, message: "Internal server error" });

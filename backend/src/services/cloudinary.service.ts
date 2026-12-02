@@ -76,12 +76,13 @@ function saveLocally(buffer: Buffer, ownerId: string, extension: "pdf" | "doc" |
 /**
  * Returns a signed or directly accessible download URL for the CV.
  */
-export function signedCvUrl(publicId: string): string {
+export function signedCvUrl(publicId: string, requestOrigin?: string): string {
   if (!publicId) return "";
 
+  const fallbackOrigin = (requestOrigin || env.PUBLIC_URL || `http://localhost:${env.PORT || 5000}`).replace(/\/+$/, "");
+
   if (publicId.startsWith("local_")) {
-    const port = env.PORT || 5000;
-    return `http://localhost:${port}/api/cv/download/${encodeURIComponent(publicId)}`;
+    return `${fallbackOrigin}/api/cv/download/${encodeURIComponent(publicId)}`;
   }
 
   if (isCloudinaryLive()) {
@@ -101,8 +102,7 @@ export function signedCvUrl(publicId: string): string {
     }
   }
 
-  const port = env.PORT || 5000;
-  return `http://localhost:${port}/api/cv/download/${encodeURIComponent(publicId)}`;
+  return `${fallbackOrigin}/api/cv/download/${encodeURIComponent(publicId)}`;
 }
 
 /**

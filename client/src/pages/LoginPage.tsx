@@ -46,7 +46,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
       if (result.success && result.data) {
         const { user, accessToken, refreshToken } = result.data;
-        authStorage.setSession(user, accessToken, refreshToken);
+        authStorage.setSession(user, accessToken, refreshToken, rememberMe);
 
         onLoginSuccess({
           name: user.name,
@@ -220,13 +220,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-w-sm w-full shadow-2xl border border-slate-200 dark:border-slate-800">
             <h3 className="text-lg font-bold text-slate-900 dark:text-white">Reset Password</h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-4">
-              Enter your registered email and we'll send you an instant reset link.
+              Self-service password reset emails are not enabled on this server yet. Contact a platform administrator if you need help recovering access.
             </p>
 
             {forgotSent ? (
-              <div className="p-4 bg-emerald-50 dark:bg-emerald-950/40 rounded-xl border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 text-xs text-center font-medium">
-                <CheckCircle2 size={24} className="text-emerald-500 mx-auto mb-2" />
-                Password reset link has been dispatched to {forgotEmail}!
+              <div className="p-4 bg-blue-50 dark:bg-blue-950/40 rounded-xl border border-blue-200 dark:border-blue-800 text-blue-800 dark:text-blue-300 text-xs text-center font-medium">
+                <CheckCircle2 size={24} className="text-blue-500 mx-auto mb-2" />
+                Request noted for {forgotEmail}. Please contact your JPS administrator to complete a password reset.
               </div>
             ) : (
               <form onSubmit={handleForgotSubmit} className="space-y-4">
@@ -242,16 +242,16 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowForgotPassword(false)}
-                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800"
+                    className="px-3 py-1.5 text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-800 cursor-pointer"
                   >
-                    Cancel
+                    Close
                   </button>
                   <button
                     type="submit"
                     style={{ backgroundColor: settings.primaryColor }}
-                    className="px-4 py-2 text-xs font-bold text-white rounded-xl hover:opacity-90"
+                    className="px-4 py-2 text-xs font-bold text-white rounded-xl hover:opacity-90 cursor-pointer"
                   >
-                    Send Reset Link
+                    Request Support
                   </button>
                 </div>
               </form>

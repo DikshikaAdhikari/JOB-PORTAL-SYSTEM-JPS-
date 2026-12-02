@@ -53,6 +53,27 @@ export function viewFromHash(hash: string): ViewName | null {
   return isViewName(name) ? name : null;
 }
 
+const PATH_ALIASES: Record<string, ViewName> = {
+  "/": "home",
+  "/home": "home",
+  "/jobs": "find-jobs",
+  "/find-jobs": "find-jobs",
+  "/login": "login",
+  "/register": "register",
+  "/candidate-dashboard": "candidate-dashboard",
+  "/recruiter-dashboard": "recruiter-dashboard",
+  "/admin-dashboard": "admin-dashboard",
+  "/notifications": "notifications",
+};
+
+/** Reads the view name from hash first, then falls back to direct pathname URLs (e.g. /jobs, /login). */
+export function viewFromLocation(location: Pick<Location, "hash" | "pathname">): ViewName | null {
+  const fromHash = viewFromHash(location.hash);
+  if (fromHash) return fromHash;
+  const normalizedPath = location.pathname.replace(/\/+$/, "") || "/";
+  return PATH_ALIASES[normalizedPath] ?? null;
+}
+
 /**
  * Route guard. Returns the view the user is actually allowed to see:
  * - dashboards need a login with the matching role (otherwise: login page, or the user's own dashboard)

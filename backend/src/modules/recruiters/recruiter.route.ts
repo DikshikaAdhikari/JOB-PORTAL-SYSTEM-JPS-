@@ -15,7 +15,7 @@ recruiterRouter.get(
       const userId = req.user?.id as string;
       const profile = await prisma.recruiterProfile.findUnique({
         where: { userId },
-        include: { company: { include: { jobs: true } } },
+        include: { company: { include: { jobs: { orderBy: { createdAt: "desc" } } } } },
       });
 
       if (!profile) {

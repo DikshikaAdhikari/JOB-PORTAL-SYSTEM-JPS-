@@ -39,10 +39,49 @@ interface RefreshResponse {
   };
 }
 
-// API base URL: the Vite dev proxy ("/api") by default, or VITE_API_URL in production.
-// A trailing slash is removed so paths such as "/auth/login" always join correctly.
-const configuredBaseUrl = (import.meta.env.VITE_API_URL as string | undefined) || "/api";
-export const API_BASE_URL: string = configuredBaseUrl.replace(/\/+$/, "");
+// API base URL: the Vite dev proxy ("/api") by default in local dev,
+// or VITE_API_URL in production (sanitized against whitespace/newlines, doubled schemes, or missing "/api").
+const PRODUCTION_FALLBACK_API_URL = "https://job-portal-system-jps-backend.onrender.com/api";
+
+export function resolveApiBaseUrl(raw?: string): string {
+  const firstToken = (raw ?? "")
+    .split(/[\r\n,]+/)
+    .map((part) => part.trim())
+    .find((part) => part.length > 0);
+
+  if (firstToken) {
+    const cleaned = firstToken
+      .replace(/^(https?:\/\/)(?:https?:\/\/)+/i, "$1")
+      .replace(/\/+$/, "");
+
+    if (/^https?:\/\//i.test(cleaned)) {
+      try {
+        const parsed = new URL(cleaned);
+        if (!parsed.pathname || parsed.pathname === "/") {
+          parsed.pathname = "/api";
+        }
+        return parsed.toString().replace(/\/+$/, "");
+      } catch {
+        // Fall through to environment-appropriate fallback if VITE_API_URL is malformed
+      }
+    } else if (cleaned.startsWith("/")) {
+      return cleaned;
+    }
+  }
+
+  if (
+    import.meta.env.PROD &&
+    typeof window !== "undefined" &&
+    window.location.hostname !== "localhost" &&
+    window.location.hostname !== "127.0.0.1"
+  ) {
+    return PRODUCTION_FALLBACK_API_URL;
+  }
+
+  return "/api";
+}
+
+export const API_BASE_URL: string = resolveApiBaseUrl(import.meta.env.VITE_API_URL as string | undefined);
 
 // Fired (on window) when the session can no longer be used (expired, banned...). App.tsx listens to it.
 export const SESSION_ENDED_EVENT = "jps:session-ended";

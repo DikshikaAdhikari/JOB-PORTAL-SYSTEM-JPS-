@@ -110,6 +110,7 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
       }
     } catch (err: any) {
       console.error("Recruiter load error:", err);
+      showNotice(err?.message || "Could not load recruiter dashboard data.", "error");
     } finally {
       setLoading(false);
     }
@@ -227,6 +228,10 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
 
       if (res.success) {
         showNotice(`Job "${jobTitle}" deleted.`);
+        if (selectedJobForApplicants?.id === jobId) {
+          setSelectedJobForApplicants(null);
+          setApplicants([]);
+        }
         await loadRecruiterData();
       }
     } catch (err: any) {
@@ -460,7 +465,7 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
       {/* MAIN CONTENT AREA */}
       <main className="flex-1 overflow-y-auto min-h-screen">
         {/* Top Header */}
-        <header className="sticky top-0 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
+        <header className="sticky top-16 z-30 bg-white/90 dark:bg-[#111827]/90 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-6 py-4 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <span className="text-xs text-slate-500 dark:text-slate-400">Employer:</span>
             <span className="text-sm font-bold text-slate-900 dark:text-white">
@@ -471,10 +476,13 @@ export const RecruiterDashboard: React.FC<RecruiterDashboardProps> = ({
           <div className="flex items-center gap-3">
             <button
               onClick={() => {
-                setEditingJobId(null);
-                setJobForm({ title: "", description: "", location: "", salary: "", status: "OPEN" });
-                setActiveTab("post-job");
-                if (onOpenPostJob) onOpenPostJob();
+                if (onOpenPostJob) {
+                  onOpenPostJob();
+                } else {
+                  setEditingJobId(null);
+                  setJobForm({ title: "", description: "", location: "", salary: "", status: "OPEN" });
+                  setActiveTab("post-job");
+                }
               }}
               className="px-4 py-2 bg-[#172554] dark:bg-blue-600 hover:opacity-95 text-white rounded-xl text-xs font-bold transition shadow-xs flex items-center gap-1.5 cursor-pointer"
             >
